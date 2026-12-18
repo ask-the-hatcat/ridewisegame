@@ -54,5 +54,8 @@ Pictures become WebP in `public/hints/`, SVGs are copied as is.
 
 ## Counting GIF
 
-Put the file at `public/counting.gif` and set `COUNTING_GIF = '/counting.gif'` in
-`src/quiz.ts`.
+`public/counting.webp` — the GIF converted to animated WebP (about 6× lighter). To swap it:
+
+```bash
+node -e "require('sharp')('new.gif',{animated:true}).webp({quality:80,effort:6}).toFile('public/counting.webp')"
+```

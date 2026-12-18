@@ -56,7 +56,7 @@ export const HINTS: HintArt[] = [
   },
   /* 13 */ { bg: '#ffffff', images: [{ src: h('13.webp'), box: [42, 42, 316, 316] }] },
   /* 14 */ { bg: '#2a2a2a', cover: h('14.webp') },
-  /* 15 */ { bg: '#c7ff00', text: { lines: ['V4'], size: 260, color: '#000000' }, hint: 'Not Ducati' },
+  /* 15 */ { bg: '#c7ff00', text: { lines: ['V4'], size: 260, color: '#000000' }, hint: 'Not a Ducati' },
   /* 16 */ { bg: '#2a2a2a', cover: h('16.webp') },
 ]
 

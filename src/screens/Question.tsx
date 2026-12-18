@@ -65,7 +65,7 @@ export function Question({
   // Preload the next hint while the player types (and the GIF before the end).
   useEffect(() => {
     for (const f of hintFiles(index + 1)) new Image().src = f
-    if (index >= TOTAL - 2 && COUNTING_GIF) new Image().src = COUNTING_GIF
+    if (index >= TOTAL - 4 && COUNTING_GIF) new Image().src = COUNTING_GIF
   }, [index])
 
   return (

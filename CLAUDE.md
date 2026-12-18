@@ -230,7 +230,6 @@ Decisions made in code (Figma wins over this brief where they differ):
 ## Open items
 
 - New hint images (landscape ~5:4, e.g. 1200 × 960) — convert with `npm run hints`.
-- The Counting GIF — see README.
 - Supabase project + Cloudflare env vars — Orli sets them up (README → Supabase).
 - The time of the results announcement (not shown on the Done screen yet).
 - Not designed yet: confirm-before-Finish dialog, name-taken error, "quiz is over" screen.
