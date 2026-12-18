@@ -208,9 +208,27 @@ Respect `prefers-reduced-motion`: skip the bounce and the confetti.
 - No layout shift when images or the font load.
 - Target: usable within ~1.5 s on a mid-range phone over 4G.
 
-## Open items to ask Orli about
+## Status (2026-12-18)
 
-- The 16 hint images (`01.png` … `16.png`) and the GIF file.
+Phases 0–4 are built and live on ridewisegame.pages.dev (deployed from `main`).
+Orli allowed pushing straight to `main` and asked for non-critical decisions to be
+made without asking.
+
+Decisions made in code (Figma wins over this brief where they differ):
+- Example card radius 20 (Figma), not 16. Done avatar uses `pink/500` (Figma has
+  `#FF95C9`, not a token).
+- Photo slot: the hint fills the frame and is cropped to fit (`object-cover`).
+- Skip on question 16 also finishes the quiz. `@motoMentor` links to t.me/motoMentor.
+- Submit failure: error toast at the top + a Primary `Retry` button under the Counting
+  text (the Toast component has no button in Figma).
+- Screen changes cross-fade 0.3 s. Confetti only right after a submit, not on reopen.
+- Progress lives in `localStorage` (`motoiq:progress:v1`) with a random `clientId`;
+  the database accepts one submission per `clientId`.
+
+## Open items
+
+- New hint images (landscape ~5:4, e.g. 1200 × 960) — convert with `npm run hints`.
+- The Counting GIF — see README.
+- Supabase project + Cloudflare env vars — Orli sets them up (README → Supabase).
 - The time of the results announcement (not shown on the Done screen yet).
-- Not designed yet: confirm-before-Finish dialog, name-too-long / name-taken error,
-  "quiz is over" screen.
+- Not designed yet: confirm-before-Finish dialog, name-taken error, "quiz is over" screen.

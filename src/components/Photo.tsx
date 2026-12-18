@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { Button } from './Button'
 import { Chip } from './Chip'
 import { cx } from './cx'
@@ -9,14 +10,25 @@ type PhotoProps = {
   src?: string
   alt?: string
   onReload?: () => void
+  onImageLoad?: () => void
+  onImageError?: () => void
   className?: string
 }
 
 /**
- * Figma: Photo (83:638). The chip stays on top. The hints are square and some
- * have text close to the edge, so the image is fitted whole, not cropped.
+ * Figma: Photo (83:638). The image fills the whole frame (cropped to fit);
+ * the chip stays on top. While the image loads it is already in the page,
+ * just hidden, so the browser keeps fetching it.
  */
-export function Photo({ state = 'default', src, alt = '', onReload, className }: PhotoProps) {
+export function Photo({
+  state = 'default',
+  src,
+  alt = '',
+  onReload,
+  onImageLoad,
+  onImageError,
+  className,
+}: PhotoProps) {
   return (
     <div
       className={cx(
@@ -25,22 +37,40 @@ export function Photo({ state = 'default', src, alt = '', onReload, className }:
         className,
       )}
     >
-      {state === 'default' &&
-        (src ? (
-          <img src={src} alt={alt} className="absolute inset-0 size-full rounded-md object-contain" />
-        ) : (
-          <>
-            <p className="text-title text-gray-400">PHOTO 01</p>
-            <p className="text-caption text-gray-400">brand detail or image</p>
-          </>
-        ))}
+      {src && state !== 'error' && (
+        <img
+          key={src}
+          src={src}
+          alt={alt}
+          decoding="async"
+          onLoad={onImageLoad}
+          onError={onImageError}
+          className={cx(
+            'absolute inset-0 size-full object-cover',
+            state === 'default' ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+      )}
+
+      {state === 'default' && !src && (
+        <>
+          <p className="text-title text-gray-400">PHOTO 01</p>
+          <p className="text-caption text-gray-400">brand detail or image</p>
+        </>
+      )}
 
       {state === 'loading' && (
-        <>
+        // Shown only if loading takes a moment, so a cached image never flashes it.
+        <motion.div
+          className="flex flex-col items-center gap-3"
+          initial={src ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3, duration: 0.2 }}
+        >
           <Spinner size={36} />
           <p className="text-title text-gray-400">Loading…</p>
           <p className="text-caption text-gray-400">picture is on its way</p>
-        </>
+        </motion.div>
       )}
 
       {state === 'error' && (
