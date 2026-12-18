@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { Button } from './Button'
+import { DEFAULT_CHIP } from '../hints'
 import { Chip } from './Chip'
 import { cx } from './cx'
 import { Spinner } from './Spinner'
@@ -10,6 +11,8 @@ type PhotoProps = {
   /** The hint (see HintArt). Without it the Default state shows the Figma placeholder. */
   children?: ReactNode
   onReload?: () => void
+  /** Text in the chip. Default: the question. */
+  chip?: string
   className?: string
 }
 
@@ -17,7 +20,7 @@ type PhotoProps = {
  * Figma: Photo (83:638). The hint fills the whole frame; the chip stays on top.
  * While the hint loads it is already in the page, just hidden.
  */
-export function Photo({ state = 'default', children, onReload, className }: PhotoProps) {
+export function Photo({ state = 'default', children, onReload, chip = DEFAULT_CHIP, className }: PhotoProps) {
   return (
     <div
       className={cx(
@@ -61,7 +64,7 @@ export function Photo({ state = 'default', children, onReload, className }: Phot
         </>
       )}
 
-      <Chip className="absolute top-3 left-3">What brand is this?</Chip>
+      <Chip className="absolute top-3 left-3">{chip}</Chip>
     </div>
   )
 }

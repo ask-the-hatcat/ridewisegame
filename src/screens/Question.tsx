@@ -75,6 +75,7 @@ export function Question({
       <div className="flex min-h-0 flex-1 flex-col px-5 py-3">
         <Photo
           state={loadState}
+          chip={HINTS[index]?.hint}
           onReload={() => setRetry({ index, n: attempt + 1 })}
           className="min-h-0 flex-1"
         >
