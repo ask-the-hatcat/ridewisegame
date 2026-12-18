@@ -12,7 +12,10 @@ type PhotoProps = {
   className?: string
 }
 
-/** Figma: Photo (83:638). The image fills the frame; the chip stays on top. */
+/**
+ * Figma: Photo (83:638). The chip stays on top. The hints are square and some
+ * have text close to the edge, so the image is fitted whole, not cropped.
+ */
 export function Photo({ state = 'default', src, alt = '', onReload, className }: PhotoProps) {
   return (
     <div
@@ -24,7 +27,7 @@ export function Photo({ state = 'default', src, alt = '', onReload, className }:
     >
       {state === 'default' &&
         (src ? (
-          <img src={src} alt={alt} className="absolute inset-0 size-full object-cover" />
+          <img src={src} alt={alt} className="absolute inset-0 size-full rounded-md object-contain" />
         ) : (
           <>
             <p className="text-title text-gray-400">PHOTO 01</p>

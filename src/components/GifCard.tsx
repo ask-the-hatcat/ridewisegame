@@ -1,11 +1,12 @@
-import { cx } from './cx'
+import { cx, positioned } from './cx'
 
 /** Figma: GIF card (83:608). 300 px, lime 3 px stroke, radius 16; the real GIF fills it. */
 export function GifCard({ src, className }: { src?: string; className?: string }) {
   return (
     <div
       className={cx(
-        'relative flex size-[300px] shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-3 border-lime-500 bg-gray-800 shadow-card',
+        positioned(className),
+        'flex size-[300px] shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-3 border-lime-500 bg-gray-800 shadow-card',
         className,
       )}
     >

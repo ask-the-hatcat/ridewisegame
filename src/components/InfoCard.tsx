@@ -5,16 +5,19 @@ import { cx } from './cx'
 export function InfoCard({
   title,
   children,
+  small = false,
   className,
 }: {
   title: ReactNode
-  children: ReactNode
+  children?: ReactNode
+  /** The Intro screen sets the text in Caption 13 instead of Body 16. */
+  small?: boolean
   className?: string
 }) {
   return (
     <div className={cx('flex flex-col gap-1.5 rounded-md bg-gray-800 p-4', className)}>
       <p className="text-body-bold text-white">{title}</p>
-      <p className="text-body text-gray-300">{children}</p>
+      {children && <p className={small ? 'text-caption text-gray-300' : 'text-body text-gray-300'}>{children}</p>}
     </div>
   )
 }

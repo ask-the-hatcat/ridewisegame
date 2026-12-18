@@ -1,5 +1,5 @@
 import lattice from '../assets/icons/lattice.svg'
-import { cx } from './cx'
+import { cx, positioned } from './cx'
 
 /**
  * Figma: Example card (83:607). Intro example, shown as a tilted pair.
@@ -16,7 +16,8 @@ export function ExampleCard({
     return (
       <div
         className={cx(
-          'relative flex h-[210px] w-[150px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl bg-linear-to-b from-[#2e2e2e] to-[#0e0e0e] shadow-card',
+          positioned(className),
+          'flex h-[210px] w-[150px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl bg-linear-to-b from-[#2e2e2e] to-[#0e0e0e] shadow-card',
           className,
         )}
       >
@@ -35,7 +36,8 @@ export function ExampleCard({
   return (
     <div
       className={cx(
-        'relative flex h-[210px] w-[150px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl bg-green-500 shadow-card',
+        positioned(className),
+        'flex h-[210px] w-[150px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl bg-green-500 shadow-card',
         className,
       )}
     >
