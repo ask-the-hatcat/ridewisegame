@@ -1,8 +1,140 @@
 @import 'tailwindcss';
 
-/* Phase 0 placeholder. The full token set (14 colors, 10 text styles) lands in phase 1. */
+/*
+ * Design tokens — mirror the Figma file exactly.
+ * Tailwind's default palette, font sizes and radii are switched off so that
+ * only the tokens below can be used.
+ */
 @theme {
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+
+  /* Colors (Figma collection "Colors") */
   --color-white: #ffffff;
+  --color-black: #000000;
   --color-gray-900: #171717;
+  --color-gray-800: #232323;
+  --color-gray-600: #3a3a3a;
+  --color-gray-400: #7a7a7a;
   --color-gray-300: #b2b2b2;
+  --color-lime-500: #c7ff00;
+  --color-green-500: #71e200;
+  --color-pink-500: #ff2e94;
+  --color-orange-500: #ff6600;
+  --color-red-500: #ff3b3b;
+  --color-yellow-500: #ffd600; /* confetti only */
+  --color-blue-500: #00ccff; /* confetti only */
+
+  /* Font */
+  --font-sans: 'Inter', 'Inter Fallback', system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Noto Color Emoji';
+
+  /* Text styles ("auto" line height in Figma = normal) */
+  --text-display: 72px;
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.05em;
+  --text-display--font-weight: 900;
+
+  --text-heading: 44px;
+  --text-heading--line-height: normal;
+  --text-heading--letter-spacing: -0.05em;
+  --text-heading--font-weight: 900;
+
+  --text-title: 24px;
+  --text-title--line-height: normal;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 900;
+
+  --text-label: 16px;
+  --text-label--line-height: normal;
+  --text-label--letter-spacing: -0.02em;
+  --text-label--font-weight: 900;
+
+  --text-subtitle: 20px;
+  --text-subtitle--line-height: 1.2;
+  --text-subtitle--letter-spacing: -0.02em;
+  --text-subtitle--font-weight: 700;
+
+  --text-body-bold: 16px;
+  --text-body-bold--line-height: normal;
+  --text-body-bold--letter-spacing: 0;
+  --text-body-bold--font-weight: 700;
+
+  --text-caption-bold: 13px;
+  --text-caption-bold--line-height: normal;
+  --text-caption-bold--letter-spacing: 0;
+  --text-caption-bold--font-weight: 700;
+
+  --text-body: 16px;
+  --text-body--line-height: 1.4;
+  --text-body--letter-spacing: 0;
+  --text-body--font-weight: 400;
+
+  --text-caption: 13px;
+  --text-caption--line-height: normal;
+  --text-caption--letter-spacing: 0;
+  --text-caption--font-weight: 400;
+
+  /* Radii: chips & stickers · controls & cards · contact card · GIF card · example card */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+
+  /* Card shadow (example card, GIF card) */
+  --shadow-card: 0 14px 36px 0 #0f5a128c;
+}
+
+/* Inter, self-hosted, subset to Latin + arrows + check marks. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/inter-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/inter-900.woff2') format('woff2');
+}
+/* Metric-matched fallback so text does not jump when Inter arrives. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-gray-900);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled,
+  button[aria-disabled='true'] {
+    cursor: default;
+  }
 }
