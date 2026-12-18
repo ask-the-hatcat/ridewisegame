@@ -5,6 +5,7 @@ import { Photo } from '../components/Photo'
 import { Progress } from '../components/Progress'
 import type { SegmentState } from '../components/ProgressSegment'
 import { TopBar } from '../components/TopBar'
+import hints from '../hints.json'
 import { ANSWER_MAX, COUNTING_GIF, hintNumber, hintSrc, TOTAL } from '../quiz'
 
 type LoadState = 'loading' | 'default' | 'error'
@@ -58,6 +59,8 @@ export function Question({
         <Photo
           state={loadState}
           src={src}
+          fit={hints[index]?.fit === 'contain' ? 'contain' : 'cover'}
+          background={(hints[index] as { background?: string } | undefined)?.background}
           alt={`Hint ${hintNumber(index)}`}
           onImageLoad={() => setLoad({ src, state: 'default' })}
           onImageError={() => setLoad({ src, state: 'error' })}

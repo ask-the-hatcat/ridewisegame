@@ -43,8 +43,13 @@ Name the 16 files so they start with `01` … `16`, then:
 npm run hints -- path/to/folder
 ```
 
-They become `public/hints/01.webp` … `16.webp` (1050 px wide). The photo slot fills its
-whole frame and crops to fit, so keep the important part near the middle.
+They become `public/hints/01.webp` … `16.webp` (up to 1050 px) plus `src/hints.json`.
+The script looks at each picture's edges:
+
+- solid-color or transparent background → the whole picture is shown, centered, and the
+  rest of the photo slot is painted that color, so it looks edge to edge on any phone,
+  keyboard open or closed. Best for graphics: object in the middle, some padding around it.
+- anything else (a photo) → fills the slot and is cropped, so keep the subject in the middle.
 
 ## Counting GIF
 

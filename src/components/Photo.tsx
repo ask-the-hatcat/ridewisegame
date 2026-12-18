@@ -12,12 +12,17 @@ type PhotoProps = {
   onReload?: () => void
   onImageLoad?: () => void
   onImageError?: () => void
+  /** cover: fill the slot, cropped · contain: whole image, slot filled with `background`. */
+  fit?: 'cover' | 'contain'
+  /** The hint's own background color, so it seems to run to every edge of the slot. */
+  background?: string
   className?: string
 }
 
 /**
- * Figma: Photo (83:638). The image fills the whole frame (cropped to fit);
- * the chip stays on top. While the image loads it is already in the page,
+ * Figma: Photo (83:638). A photo fills the whole frame (cropped to fit); a hint
+ * on a solid background is shown whole and the frame takes its background color.
+ * The chip stays on top. While the image loads it is already in the page,
  * just hidden, so the browser keeps fetching it.
  */
 export function Photo({
@@ -27,6 +32,8 @@ export function Photo({
   onReload,
   onImageLoad,
   onImageError,
+  fit = 'cover',
+  background,
   className,
 }: PhotoProps) {
   return (
@@ -36,6 +43,7 @@ export function Photo({
         state === 'loading' ? 'gap-3' : state === 'error' ? 'gap-2.5' : 'gap-1.5',
         className,
       )}
+      style={state === 'default' && background ? { backgroundColor: background } : undefined}
     >
       {src && state !== 'error' && (
         <img
@@ -46,7 +54,8 @@ export function Photo({
           onLoad={onImageLoad}
           onError={onImageError}
           className={cx(
-            'absolute inset-0 size-full object-cover',
+            'absolute inset-0 size-full',
+            fit === 'contain' ? 'object-contain' : 'object-cover',
             state === 'default' ? 'opacity-100' : 'opacity-0',
           )}
         />
