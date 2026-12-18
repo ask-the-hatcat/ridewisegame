@@ -1,6 +1,8 @@
 // The confetti from the Figma Done screen (layer 55:325, 390 × 844), animated:
 // every piece is shot from a bottom corner and reaches its Figma spot (and
-// angle) at the same moment, then tumbles down with gravity, air drag and sway.
+// angle) at the same moment, then glides a little and stays on screen.
+// Afterwards it is a small physics toy: a tap blows the pieces away from the
+// finger, tilting the phone makes them slide, and they bounce off the edges.
 
 type Piece = [shape: 'rect' | 'circle', cx: number, cy: number, w: number, h: number, angle: number, color: Color]
 type Color = 'lime' | 'pink' | 'yellow' | 'blue' | 'white'
@@ -118,12 +120,15 @@ const FRAME_W = 390
 const FRAME_H = 844
 /** Seconds from launch until every piece is at its Figma spot. */
 const RISE = 0.9
-/** Fall after the peak: gravity px/s², air drag 1/s (terminal speed = G / DRAG). */
-const G = 900
-const DRAG = 3
-/** Hard stop, seconds: pieces still on screen fade out before it. */
-const END = 5
-const FADE = 0.6
+/** Air drag, 1/s: how fast a piece slows down. */
+const DRAG = 2.2
+/** Push from a tap: speed at the finger (px/s) and reach (px). */
+const TAP_SPEED = 900
+const TAP_RADIUS = 150
+/** Slide from tilting the phone: px/s² for a full 90° tilt. */
+const TILT_ACCEL = 1400
+/** Bounce off the screen edges: share of speed kept. */
+const BOUNCE = 0.45
 
 type Particle = {
   shape: Piece[0]
@@ -136,26 +141,26 @@ type Particle = {
   sy: number
   tx: number
   ty: number
-  // tumble
-  angle: number
-  spin: number
-  flip: number
-  sway: number
-  phase: number
-  // fall state after the peak
+  // free state after the peak
   x: number
   y: number
   vx: number
   vy: number
+  angle: number // degrees
+  spin: number // degrees per second at full speed
+  flip: number // tumble phase, radians
+  flipRate: number
 }
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a)
+const sign = () => (Math.random() < 0.5 ? -1 : 1)
+
+type OrientationWithPermission = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> }
 
 /** Runs the confetti on `canvas` (sized to the viewport). Returns a stop function. */
 export function runConfetti(canvas: HTMLCanvasElement): () => void {
   const ctx = canvas.getContext('2d')
   if (!ctx) return () => {}
-  const token = (c: Color) => COLORS[c]
 
   let W = 0
   let H = 0
@@ -168,33 +173,69 @@ export function runConfetti(canvas: HTMLCanvasElement): () => void {
   }
   resize()
 
-  const sx = W / FRAME_W
-  const sy = H / FRAME_H
   const parts: Particle[] = PIECES.map(([shape, cx, cy, w, h, angle, color]) => {
-    const tx = cx * sx
-    const ty = cy * sy
+    const tx = (cx * W) / FRAME_W
+    const ty = (cy * H) / FRAME_H
     const left = cx < FRAME_W / 2
     return {
       shape,
       w,
       h,
-      color: token(color),
+      color: COLORS[color],
       delay: rand(0, 0.12),
       sx: left ? rand(-12, 8) : W + rand(-8, 12),
       sy: H + rand(4, 16),
       tx,
       ty,
-      angle,
-      spin: rand(180, 520) * (Math.random() < 0.5 ? -1 : 1),
-      flip: rand(4, 9),
-      sway: rand(20, 45),
-      phase: rand(0, Math.PI * 2),
       x: tx,
       y: ty,
       vx: 0,
       vy: 0,
+      angle,
+      spin: rand(300, 700) * sign(),
+      flip: 0,
+      flipRate: rand(6, 12),
     }
   })
+
+  // Tilt → a slide force. The first reading is "level", so holding the phone
+  // normally keeps the pieces still; tilting it from there moves them.
+  let ax = 0
+  let ay = 0
+  let base: { beta: number; gamma: number } | null = null
+  const onTilt = (e: DeviceOrientationEvent) => {
+    if (e.beta == null || e.gamma == null) return
+    base ??= { beta: e.beta, gamma: e.gamma }
+    const rad = Math.PI / 180
+    ax = Math.sin(Math.max(-90, Math.min(90, e.gamma - base.gamma)) * rad) * TILT_ACCEL
+    ay = Math.sin(Math.max(-90, Math.min(90, e.beta - base.beta)) * rad) * TILT_ACCEL
+    // Small wobbles of the hand are ignored.
+    if (Math.hypot(ax, ay) < TILT_ACCEL * 0.08) ax = ay = 0
+  }
+  window.addEventListener('deviceorientation', onTilt)
+
+  // A tap pushes nearby pieces away. iOS asks for motion access on a tap first.
+  let asked = false
+  const onTap = (e: PointerEvent) => {
+    const DOE = window.DeviceOrientationEvent as OrientationWithPermission | undefined
+    if (!asked && DOE?.requestPermission) {
+      asked = true
+      DOE.requestPermission().catch(() => {})
+    }
+    const r = canvas.getBoundingClientRect()
+    const px = e.clientX - r.left
+    const py = e.clientY - r.top
+    for (const p of parts) {
+      const dx = p.x - px
+      const dy = p.y - py
+      const d = Math.hypot(dx, dy) || 1
+      if (d > TAP_RADIUS) continue
+      const k = TAP_SPEED * (1 - d / TAP_RADIUS) * rand(0.8, 1.2)
+      p.vx += (dx / d) * k
+      p.vy += (dy / d) * k - k * 0.25 // a little upward kick, like a puff of air
+    }
+  }
+  window.addEventListener('pointerdown', onTap)
 
   let raf = 0
   let start = 0
@@ -207,59 +248,74 @@ export function runConfetti(canvas: HTMLCanvasElement): () => void {
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, W, H)
-    ctx.globalAlpha = t > END - FADE ? Math.max(0, (END - t) / FADE) : 1
+    const drag = Math.exp(-DRAG * dt)
 
-    let alive = false
     for (const p of parts) {
       const lt = t - p.delay // time since this piece's launch
-      if (lt < 0) {
-        alive = true
-        continue
-      }
+      if (lt < 0) continue
       let x: number
       let y: number
+      let speed: number
       if (lt <= RISE) {
         // Ballistic rise that peaks exactly at the Figma spot when lt = RISE.
         const g = (2 * (p.sy - p.ty)) / (RISE * RISE)
-        const vy0 = g * RISE
-        x = p.sx + ((p.tx - p.sx) / RISE) * lt
-        y = p.sy - vy0 * lt + (g * lt * lt) / 2
-        p.vx = ((p.tx - p.sx) / RISE) * 0.08
+        const vx = (p.tx - p.sx) / RISE
+        const vy = g * (lt - RISE)
+        x = p.sx + vx * lt
+        y = p.sy - g * RISE * lt + (g * lt * lt) / 2
+        speed = Math.hypot(vx, vy)
+        // At the peak it keeps a bit of its sideways speed and starts to sink.
+        p.vx = vx * 0.12
+        p.vy = 45
+        p.angle += p.spin * Math.min(1, speed / 400) * dt
       } else {
-        const k = Math.exp(-DRAG * dt)
-        p.vy = p.vy * k + (G / DRAG) * (1 - k)
-        p.vx *= k
-        p.x += (p.vx + Math.sin(lt * 3 + p.phase) * p.sway) * dt
+        p.vx = (p.vx + ax * dt) * drag
+        p.vy = (p.vy + ay * dt) * drag
+        p.x += p.vx * dt
         p.y += p.vy * dt
+        const m = Math.max(p.w, p.h) / 2
+        if (p.x < m || p.x > W - m) {
+          p.x = Math.min(W - m, Math.max(m, p.x))
+          p.vx = -p.vx * BOUNCE
+        }
+        if (p.y < m || p.y > H - m) {
+          p.y = Math.min(H - m, Math.max(m, p.y))
+          p.vy = -p.vy * BOUNCE
+        }
         x = p.x
         y = p.y
+        speed = Math.hypot(p.vx, p.vy)
+        p.angle += p.spin * Math.min(1, speed / 400) * dt
       }
-      if (y < H + 20) alive = true
-      else continue
 
-      const since = lt - RISE // 0 at the peak, so the Figma angle shows there
+      // Tumble while moving; when it slows down it lies flat again.
+      const moving = Math.min(1, speed / 150)
+      p.flip += p.flipRate * moving * dt
+      const flat = Math.round(p.flip / Math.PI) * Math.PI
+      p.flip += (flat - p.flip) * (1 - moving) * Math.min(1, dt * 4)
+
       ctx.save()
       ctx.translate(x, y)
-      ctx.rotate(((p.angle + p.spin * since) * Math.PI) / 180)
+      ctx.rotate((p.angle * Math.PI) / 180)
       ctx.fillStyle = p.color
       ctx.beginPath()
       if (p.shape === 'circle') {
         ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2)
       } else {
-        ctx.scale(1, Math.cos(p.flip * since)) // tumbling, like a flat piece of paper
+        ctx.scale(1, Math.cos(p.flip)) // a flat piece of paper turning over
         ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 1)
       }
       ctx.fill()
       ctx.restore()
     }
-
-    if (alive && t < END) raf = requestAnimationFrame(frame)
-    else ctx.clearRect(0, 0, W, H)
+    raf = requestAnimationFrame(frame)
   }
   raf = requestAnimationFrame(frame)
   window.addEventListener('resize', resize)
   return () => {
     cancelAnimationFrame(raf)
     window.removeEventListener('resize', resize)
+    window.removeEventListener('deviceorientation', onTilt)
+    window.removeEventListener('pointerdown', onTap)
   }
 }

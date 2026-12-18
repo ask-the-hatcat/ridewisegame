@@ -225,9 +225,12 @@ Decisions made in code (Figma wins over this brief where they differ):
   text (the Toast component has no button in Figma).
 - Screen changes cross-fade 0.3 s. Confetti only right after a submit, not on reopen.
 - Confetti (Orli, 2026-12-18): the 96 pieces of the Figma Done layer, shot from the bottom
-  corners so they all reach their Figma spot at 0.9 s, then fall with gravity, drag and
-  tumble (`src/confetti.ts`, own canvas code; `canvas-confetti` removed). Under the content.
-- Intro example cards fly in to their tilt, then float; the sticker pops in (Orli asked).
+  corners so they all reach their Figma spot at 0.9 s, then settle and stay on screen. A tap
+  pushes them away, tilting the phone slides them (iOS asks for motion access on the first
+  tap), they bounce off the edges (`src/confetti.ts`; `canvas-confetti` removed). Under the content.
+- Intro example cards fly in to their tilt, float, and drift in a looping parallax (picture
+  card farther, answer card less and the other way); the sticker pops in (Orli asked).
+- Done has no `16 / 16` chip any more; contact card 33 px from the bottom (Figma).
 - Progress lives in `localStorage` (`motoiq:progress:v1`) with a random `clientId`;
   the database accepts one submission per `clientId`.
 

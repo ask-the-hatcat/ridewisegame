@@ -1,5 +1,5 @@
 import { motion, useAnimate, useReducedMotion } from 'motion/react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Button } from '../components/Button'
 import { cx } from '../components/cx'
 import { ExampleCard } from '../components/ExampleCard'
@@ -25,6 +25,8 @@ function FloatingCard({
 }) {
   const reduce = useReducedMotion()
   const [scope, animate] = useAnimate<HTMLDivElement>()
+  const driftRef = useRef<HTMLDivElement>(null)
+  const floatRef = useRef<HTMLDivElement>(null)
   const from = side === 'picture' ? -1 : 1
 
   useEffect(() => {
@@ -39,7 +41,26 @@ function FloatingCard({
       },
       { type: 'spring', duration: 0.8, bounce: 0.35, delay },
     )
-  }, [reduce, animate, scope, from, tilt, delay])
+    const settled = delay + 0.9
+    // Gentle float of each card on its own.
+    if (floatRef.current)
+      animate(
+        floatRef.current,
+        { y: [0, -7, 0], rotate: [0, -1.5 * from, 0] },
+        { duration: 3.4, ease: 'easeInOut', repeat: Infinity, delay: settled + (side === 'answer' ? 1.2 : 0) },
+      )
+    // Parallax drift on top of it: the picture card is "closer" and travels
+    // farther; the answer card moves less and the other way round.
+    if (driftRef.current) {
+      const near = side === 'picture'
+      const amp = near ? 16 : 10
+      animate(
+        driftRef.current,
+        { y: near ? [0, -amp, 0, amp, 0] : [0, amp, 0, -amp, 0], x: near ? [0, 3, 0, -3, 0] : [0, -2, 0, 2, 0] },
+        { duration: 6, ease: 'easeInOut', repeat: Infinity, delay: settled },
+      )
+    }
+  }, [reduce, animate, scope, from, tilt, delay, side])
 
   if (reduce) return <ExampleCard side={side} className={cx(className, tilt < 0 ? '-rotate-8' : 'rotate-8')} />
   return (
@@ -48,22 +69,16 @@ function FloatingCard({
       className={className}
       style={{ rotate: tilt, opacity: 0 }}
       whileTap={{
+        rotate: 0,
         scale: 1.04,
         transition: { type: 'spring', duration: 0.35, bounce: 0.4 },
       }}
     >
-      <motion.div
-        animate={{ y: [0, -7, 0], rotate: [0, -1.5 * from, 0] }}
-        whileTap={{ rotate: -tilt }}
-        transition={{
-          duration: 3.4,
-          ease: 'easeInOut',
-          repeat: Infinity,
-          delay: delay + 0.9 + (side === 'answer' ? 1.2 : 0),
-        }}
-      >
-        <ExampleCard side={side} />
-      </motion.div>
+      <div ref={driftRef}>
+        <div ref={floatRef}>
+          <ExampleCard side={side} />
+        </div>
+      </div>
     </motion.div>
   )
 }

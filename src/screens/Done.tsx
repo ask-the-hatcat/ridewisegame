@@ -1,10 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
-import { Chip } from '../components/Chip'
 import { ContactCard } from '../components/ContactCard'
 import { InfoCard } from '../components/InfoCard'
 import { runConfetti } from '../confetti'
-import { TOTAL } from '../quiz'
 
 /**
  * Figma: 05 Success (51:609). No way back into the quiz.
@@ -21,15 +19,12 @@ export function Done({ celebrate }: { celebrate: boolean }) {
   }, [pop])
 
   return (
-    <div className="flex min-h-full flex-col justify-between gap-4 px-5 pt-6 pb-[57px]">
+    <div className="flex min-h-full flex-col justify-between gap-4 px-5 pt-6 pb-[33px]">
       {/* Figma keeps the confetti under the content. */}
       {pop && <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 z-0 size-full" />}
       <div className="relative z-1 flex flex-col gap-4">
         <div className="flex flex-col items-start gap-4">
           <p className="text-label text-white">RideWise</p>
-          <Chip>
-            {TOTAL} / {TOTAL}
-          </Chip>
           <motion.h1
             className="origin-left text-display text-lime-500"
             initial={pop ? { scale: 0.8, opacity: 0 } : false}
