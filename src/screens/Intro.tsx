@@ -1,7 +1,91 @@
+import { motion, useAnimate, useReducedMotion } from 'motion/react'
+import { useEffect } from 'react'
 import { Button } from '../components/Button'
+import { cx } from '../components/cx'
 import { ExampleCard } from '../components/ExampleCard'
 import { InfoCard } from '../components/InfoCard'
 import { Sticker } from '../components/Sticker'
+
+/**
+ * The example cards fly in from the sides and settle at their Figma tilt,
+ * then float gently, out of step with each other. Tapping one straightens it.
+ * The entrance is started by hand: the screen container skips initial
+ * animations on the first screen of the app.
+ */
+function FloatingCard({
+  side,
+  className,
+  tilt,
+  delay,
+}: {
+  side: 'picture' | 'answer'
+  className: string
+  tilt: number
+  delay: number
+}) {
+  const reduce = useReducedMotion()
+  const [scope, animate] = useAnimate<HTMLDivElement>()
+  const from = side === 'picture' ? -1 : 1
+
+  useEffect(() => {
+    if (reduce) return
+    animate(
+      scope.current,
+      {
+        x: [70 * from, 0],
+        y: [50, 0],
+        rotate: [tilt + 14 * from, tilt],
+        opacity: [0, 1],
+      },
+      { type: 'spring', duration: 0.8, bounce: 0.35, delay },
+    )
+  }, [reduce, animate, scope, from, tilt, delay])
+
+  if (reduce) return <ExampleCard side={side} className={cx(className, tilt < 0 ? '-rotate-8' : 'rotate-8')} />
+  return (
+    <motion.div
+      ref={scope}
+      className={className}
+      style={{ rotate: tilt, opacity: 0 }}
+      whileTap={{
+        scale: 1.04,
+        transition: { type: 'spring', duration: 0.35, bounce: 0.4 },
+      }}
+    >
+      <motion.div
+        animate={{ y: [0, -7, 0], rotate: [0, -1.5 * from, 0] }}
+        whileTap={{ rotate: -tilt }}
+        transition={{
+          duration: 3.4,
+          ease: 'easeInOut',
+          repeat: Infinity,
+          delay: delay + 0.9 + (side === 'answer' ? 1.2 : 0),
+        }}
+      >
+        <ExampleCard side={side} />
+      </motion.div>
+    </motion.div>
+  )
+}
+
+/** The "16 brands" sticker pops in after the cards. */
+function PopSticker() {
+  const reduce = useReducedMotion()
+  const [scope, animate] = useAnimate<HTMLDivElement>()
+  useEffect(() => {
+    if (reduce) return
+    animate(
+      scope.current,
+      { scale: [0, 1], rotate: [-20, 8] },
+      { type: 'spring', duration: 0.6, bounce: 0.5, delay: 0.75 },
+    )
+  }, [reduce, animate, scope])
+  return (
+    <motion.div ref={scope} className="absolute top-[-7px] left-[221px]" style={{ rotate: 8, scale: reduce ? 1 : 0 }}>
+      <Sticker>16 brands</Sticker>
+    </motion.div>
+  )
+}
 
 /** Figma: 01 Intro (58:311). */
 export function Intro({ onStart }: { onStart: () => void }) {
@@ -11,7 +95,7 @@ export function Intro({ onStart }: { onStart: () => void }) {
         <p className="text-label text-white">RideWise</p>
         <div className="relative">
           <h1 className="text-display text-lime-500">Moto IQ</h1>
-          <Sticker className="absolute top-[-7px] left-[221px] rotate-8">16 brands</Sticker>
+          <PopSticker />
         </div>
         <div className="flex flex-col gap-[54px]">
           <div className="text-body text-gray-300">
@@ -20,8 +104,8 @@ export function Intro({ onStart }: { onStart: () => void }) {
           </div>
           {/* The example pair: picture tilted left, answer tilted right, overlapping. */}
           <div aria-hidden className="relative mx-auto h-[238px] w-[350px] shrink-0">
-            <ExampleCard side="picture" className="absolute top-[21px] left-[36px] -rotate-8" />
-            <ExampleCard side="answer" className="absolute top-[14px] left-[179px] rotate-8" />
+            <FloatingCard side="picture" tilt={-8} delay={0.1} className="absolute top-[21px] left-[36px]" />
+            <FloatingCard side="answer" tilt={8} delay={0.25} className="absolute top-[14px] left-[179px]" />
           </div>
         </div>
       </div>
