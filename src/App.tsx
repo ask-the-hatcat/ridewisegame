@@ -4,7 +4,8 @@ import { submitAnswers } from './api'
 import type { SegmentState } from './components/ProgressSegment'
 import { DESKTOP_QUERY, useAppViewport } from './hooks/useAppViewport'
 import { useMediaQuery } from './hooks/useMediaQuery'
-import { COUNTING_GIF, hintSrc, TOTAL } from './quiz'
+import { hintFiles } from './hints'
+import { COUNTING_GIF, TOTAL } from './quiz'
 import { Counting, type SendStatus } from './screens/Counting'
 import { Desktop } from './screens/Desktop'
 import { Done } from './screens/Done'
@@ -83,7 +84,7 @@ function Quiz() {
     // iOS opens the keyboard only from a tap: focus a stand-in input now and
     // hand the focus over to the Name input when it mounts.
     keeperRef.current?.focus()
-    new Image().src = hintSrc(0)
+    for (const f of hintFiles(0)) new Image().src = f
     go('name')
   }
 

@@ -217,9 +217,9 @@ made without asking.
 Decisions made in code (Figma wins over this brief where they differ):
 - Example card radius 20 (Figma), not 16. Done avatar uses `pink/500` (Figma has
   `#FF95C9`, not a token).
-- Photo slot: `npm run hints` checks each picture's edges. A solid or transparent
-  background → the whole picture is shown and the slot takes that color (`src/hints.json`);
-  anything else (a photo) fills the frame and is cropped (`object-cover`).
+- Hints are drawn from `src/hints.ts`, copied from the Figma hint frame: the hint's
+  background fills the slot, the Figma 400 square is scaled to the slot's shorter side
+  with pictures and Inter Black text in place; photos fill the slot (cropped).
 - Skip on question 16 also finishes the quiz. `@motoMentor` links to t.me/motoMentor.
 - Submit failure: error toast at the top + a Primary `Retry` button under the Counting
   text (the Toast component has no button in Figma).

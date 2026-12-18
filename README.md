@@ -37,19 +37,20 @@ the scores. Never put the service-role key or the database password in the app o
 
 ## Hint images
 
-Name the 16 files so they start with `01` … `16`, then:
+Each hint is described in `src/hints.ts`, copied from the Figma frame
+“Hint images — to approve”: background color, a photo that fills the slot, pictures
+placed in the 400 × 400 square, and text (drawn in code, Inter Black). The square is
+scaled to the slot's shorter side and the background fills the rest, so a hint looks
+edge to edge on any phone, keyboard open or closed.
+
+To replace picture files, name them starting with the hint number (`05.png`,
+`12-mark.svg`) and run:
 
 ```bash
 npm run hints -- path/to/folder
 ```
 
-They become `public/hints/01.webp` … `16.webp` (up to 1050 px) plus `src/hints.json`.
-The script looks at each picture's edges:
-
-- solid-color or transparent background → the whole picture is shown, centered, and the
-  rest of the photo slot is painted that color, so it looks edge to edge on any phone,
-  keyboard open or closed. Best for graphics: object in the middle, some padding around it.
-- anything else (a photo) → fills the slot and is cropped, so keep the subject in the middle.
+Pictures become WebP in `public/hints/`, SVGs are copied as is.
 
 ## Counting GIF
 

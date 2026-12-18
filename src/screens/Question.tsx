@@ -5,8 +5,9 @@ import { Photo } from '../components/Photo'
 import { Progress } from '../components/Progress'
 import type { SegmentState } from '../components/ProgressSegment'
 import { TopBar } from '../components/TopBar'
-import hints from '../hints.json'
-import { ANSWER_MAX, COUNTING_GIF, hintNumber, hintSrc, TOTAL } from '../quiz'
+import { HintArt } from '../components/HintArt'
+import { HINTS, hintFiles } from '../hints'
+import { ANSWER_MAX, COUNTING_GIF, hintNumber, TOTAL } from '../quiz'
 
 type LoadState = 'loading' | 'default' | 'error'
 
@@ -37,9 +38,25 @@ export function Question({
   // Image loading state, per question; "Reload" adds a retry counter to the URL.
   const [retry, setRetry] = useState({ index, n: 0 })
   const attempt = retry.index === index ? retry.n : 0
-  const src = hintSrc(index) + (attempt ? `?r=${attempt}` : '')
-  const [load, setLoad] = useState<{ src: string; state: LoadState }>({ src, state: 'loading' })
-  const loadState: LoadState = load.src === src ? load.state : 'loading'
+  const query = attempt ? `?r=${attempt}` : ''
+  const key = `${index}${query}`
+  const files = hintFiles(index)
+  const [load, setLoad] = useState<{ key: string; state: LoadState }>({ key, state: 'loading' })
+  const loadState: LoadState = files.length === 0 ? 'default' : load.key === key ? load.state : 'loading'
+
+  // Load every file of the hint first, then show it whole.
+  useEffect(() => {
+    let live = true
+    const urls = hintFiles(index).map((f) => f + query)
+    if (urls.length === 0) return
+    Promise.all(urls.map(loadImage)).then(
+      () => live && setLoad({ key, state: 'default' }),
+      () => live && setLoad({ key, state: 'error' }),
+    )
+    return () => {
+      live = false
+    }
+  }, [index, query, key])
 
   useLayoutEffect(() => {
     inputRef.current?.focus()
@@ -47,7 +64,7 @@ export function Question({
 
   // Preload the next hint while the player types (and the GIF before the end).
   useEffect(() => {
-    if (index + 1 < TOTAL) new Image().src = hintSrc(index + 1)
+    for (const f of hintFiles(index + 1)) new Image().src = f
     if (index >= TOTAL - 2 && COUNTING_GIF) new Image().src = COUNTING_GIF
   }, [index])
 
@@ -58,15 +75,11 @@ export function Question({
       <div className="flex min-h-0 flex-1 flex-col px-5 py-3">
         <Photo
           state={loadState}
-          src={src}
-          fit={hints[index]?.fit === 'contain' ? 'contain' : 'cover'}
-          background={(hints[index] as { background?: string } | undefined)?.background}
-          alt={`Hint ${hintNumber(index)}`}
-          onImageLoad={() => setLoad({ src, state: 'default' })}
-          onImageError={() => setLoad({ src, state: 'error' })}
           onReload={() => setRetry({ index, n: attempt + 1 })}
           className="min-h-0 flex-1"
-        />
+        >
+          {HINTS[index] && <HintArt art={HINTS[index]} query={query} label={`Hint ${hintNumber(index)}`} />}
+        </Photo>
       </div>
       <form
         className="flex shrink-0 gap-2 px-5 pb-3"
@@ -100,4 +113,13 @@ export function Question({
       </form>
     </div>
   )
+}
+
+function loadImage(src: string) {
+  return new Promise<void>((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve()
+    img.onerror = reject
+    img.src = src
+  })
 }

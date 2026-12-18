@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import type { ReactNode } from 'react'
 import { Button } from './Button'
 import { Chip } from './Chip'
 import { cx } from './cx'
@@ -6,36 +7,17 @@ import { Spinner } from './Spinner'
 
 type PhotoProps = {
   state?: 'default' | 'loading' | 'error'
-  /** The hint image. Without it the Default state shows the Figma placeholder. */
-  src?: string
-  alt?: string
+  /** The hint (see HintArt). Without it the Default state shows the Figma placeholder. */
+  children?: ReactNode
   onReload?: () => void
-  onImageLoad?: () => void
-  onImageError?: () => void
-  /** cover: fill the slot, cropped · contain: whole image, slot filled with `background`. */
-  fit?: 'cover' | 'contain'
-  /** The hint's own background color, so it seems to run to every edge of the slot. */
-  background?: string
   className?: string
 }
 
 /**
- * Figma: Photo (83:638). A photo fills the whole frame (cropped to fit); a hint
- * on a solid background is shown whole and the frame takes its background color.
- * The chip stays on top. While the image loads it is already in the page,
- * just hidden, so the browser keeps fetching it.
+ * Figma: Photo (83:638). The hint fills the whole frame; the chip stays on top.
+ * While the hint loads it is already in the page, just hidden.
  */
-export function Photo({
-  state = 'default',
-  src,
-  alt = '',
-  onReload,
-  onImageLoad,
-  onImageError,
-  fit = 'cover',
-  background,
-  className,
-}: PhotoProps) {
+export function Photo({ state = 'default', children, onReload, className }: PhotoProps) {
   return (
     <div
       className={cx(
@@ -43,25 +25,12 @@ export function Photo({
         state === 'loading' ? 'gap-3' : state === 'error' ? 'gap-2.5' : 'gap-1.5',
         className,
       )}
-      style={state === 'default' && background ? { backgroundColor: background } : undefined}
     >
-      {src && state !== 'error' && (
-        <img
-          key={src}
-          src={src}
-          alt={alt}
-          decoding="async"
-          onLoad={onImageLoad}
-          onError={onImageError}
-          className={cx(
-            'absolute inset-0 size-full',
-            fit === 'contain' ? 'object-contain' : 'object-cover',
-            state === 'default' ? 'opacity-100' : 'opacity-0',
-          )}
-        />
+      {children && state !== 'error' && (
+        <div className={cx('absolute inset-0', state === 'default' ? 'opacity-100' : 'opacity-0')}>{children}</div>
       )}
 
-      {state === 'default' && !src && (
+      {state === 'default' && !children && (
         <>
           <p className="text-title text-gray-400">PHOTO 01</p>
           <p className="text-caption text-gray-400">brand detail or image</p>
@@ -72,7 +41,7 @@ export function Photo({
         // Shown only if loading takes a moment, so a cached image never flashes it.
         <motion.div
           className="flex flex-col items-center gap-3"
-          initial={src ? { opacity: 0 } : false}
+          initial={children ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.2 }}
         >
