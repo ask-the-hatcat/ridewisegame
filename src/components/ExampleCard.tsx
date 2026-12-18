@@ -7,9 +7,12 @@ import { cx, positioned } from './cx'
  */
 export function ExampleCard({
   side,
+  corner = true,
   className,
 }: {
   side: 'picture' | 'answer'
+  /** The lime upside-down "?" in the corner. The Intro hides it (in Figma it sits under the answer card). */
+  corner?: boolean
   className?: string
 }) {
   if (side === 'picture') {
@@ -27,9 +30,11 @@ export function ExampleCard({
         <span aria-hidden className="absolute top-2.5 left-3.5 text-title text-white">
           ?
         </span>
-        <span aria-hidden className="absolute top-[171px] left-[121px] rotate-180 text-title text-lime-500">
-          ?
-        </span>
+        {corner && (
+          <span aria-hidden className="absolute top-[171px] left-[121px] rotate-180 text-title text-lime-500">
+            ?
+          </span>
+        )}
       </div>
     )
   }
