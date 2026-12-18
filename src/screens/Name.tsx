@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Button } from '../components/Button'
 import { Input } from '../components/Input'
 import { TopBar } from '../components/TopBar'
@@ -18,6 +18,9 @@ export function Name({
   const [value, setValue] = useState(initialName)
   const inputRef = useRef<HTMLInputElement>(null)
   const trimmed = value.trim()
+  const boxRef = useRef<HTMLDivElement>(null)
+  const textRef = useRef<HTMLDivElement>(null)
+  const scale = useFitHeight(boxRef, textRef)
 
   useLayoutEffect(() => {
     inputRef.current?.focus()
@@ -26,19 +29,22 @@ export function Name({
   return (
     <div className="flex h-full flex-col">
       <TopBar onBack={onBack} />
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 pt-6">
-        <h1 className="text-display text-lime-500">
-          😈
-          <br />
-          Who’s
-          <br />
-          playing?
-        </h1>
-        <p className="text-body text-gray-300">
-          Type your name or team name.
-          <br />
-          It goes into the results table.
-        </p>
+      {/* With the keyboard open on a short phone the headline shrinks instead of being cut. */}
+      <div ref={boxRef} className="relative min-h-0 flex-1 overflow-hidden px-5 pt-6">
+        <div ref={textRef} className="flex origin-top-left flex-col gap-3" style={{ transform: `scale(${scale})` }}>
+          <h1 className="text-display text-lime-500">
+            😈
+            <br />
+            Who’s
+            <br />
+            playing?
+          </h1>
+          <p className="text-body text-gray-300">
+            Type your name or team name.
+            <br />
+            It goes into the results table.
+          </p>
+        </div>
       </div>
       <form
         className="flex shrink-0 gap-2 px-5 pt-3 pb-3"
@@ -68,4 +74,25 @@ export function Name({
       </form>
     </div>
   )
+}
+
+/** Scale that makes `content` (at full size) fit the height left in `box` under its top padding. */
+function useFitHeight(box: RefObject<HTMLElement | null>, content: RefObject<HTMLElement | null>) {
+  const [scale, setScale] = useState(1)
+  useLayoutEffect(() => {
+    const b = box.current
+    const c = content.current
+    if (!b || !c) return
+    const update = () => {
+      const room = b.clientHeight - parseFloat(getComputedStyle(b).paddingTop) - 8
+      const need = c.offsetHeight // layout size, not affected by the transform
+      setScale(Math.max(0.5, Math.min(1, room / (need || 1))))
+    }
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(b)
+    ro.observe(c)
+    return () => ro.disconnect()
+  }, [box, content])
+  return scale
 }

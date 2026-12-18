@@ -4,6 +4,7 @@ import { Button } from '../components/Button'
 import { GifCard } from '../components/GifCard'
 import { Sticker } from '../components/Sticker'
 import { Toast } from '../components/Toast'
+import { useFitScale } from '../hooks/useFitScale'
 
 export type SendStatus = 'sending' | 'error' | 'sent'
 
@@ -39,6 +40,8 @@ export function Counting({
 }) {
   const reduce = useReducedMotion()
   const [scope, animate] = useAnimate()
+  const fitRef = useRef<HTMLDivElement>(null)
+  const fit = useFitScale(fitRef, 330)
   const cardRef = useRef<HTMLDivElement>(null)
   const stickerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
@@ -99,18 +102,21 @@ export function Counting({
         )}
       </AnimatePresence>
 
-      <div className="relative h-[340px] w-[330px] shrink-0">
-        {/* Start values are set on first render, so nothing flashes at the settled spot. */}
-        <motion.div ref={cardRef} className="absolute top-5 left-[29px]" initial={reduce ? KF_SETTLED : KF_START}>
-          <GifCard src={gifSrc} />
-        </motion.div>
-        <motion.div
-          ref={stickerRef}
-          className="absolute top-[11px] left-[218px]"
-          initial={{ opacity: 0, scale: 0.6 }}
-        >
-          <Sticker className="rotate-10">hold on</Sticker>
-        </motion.div>
+      {/* Figma size 330 × 340; shrinks on the narrowest phones. */}
+      <div ref={fitRef} className="flex w-full shrink-0 justify-center" style={{ height: 340 * fit }}>
+        <div className="relative h-[340px] w-[330px] shrink-0 origin-top" style={{ transform: `scale(${fit})` }}>
+          {/* Start values are set on first render, so nothing flashes at the settled spot. */}
+          <motion.div ref={cardRef} className="absolute top-5 left-[29px]" initial={reduce ? KF_SETTLED : KF_START}>
+            <GifCard src={gifSrc} />
+          </motion.div>
+          <motion.div
+            ref={stickerRef}
+            className="absolute top-[11px] left-[218px]"
+            initial={{ opacity: 0, scale: 0.6 }}
+          >
+            <Sticker className="rotate-10">hold on</Sticker>
+          </motion.div>
+        </div>
       </div>
 
       <motion.div ref={textRef} className="flex flex-col items-center gap-2 text-center" initial={{ opacity: 0 }}>

@@ -5,6 +5,7 @@ import { cx } from '../components/cx'
 import { ExampleCard } from '../components/ExampleCard'
 import { InfoCard } from '../components/InfoCard'
 import { Sticker } from '../components/Sticker'
+import { useFitScale } from '../hooks/useFitScale'
 
 /** Card sway: seconds from top to bottom, px each way, degrees each way. */
 const SWAY = 4
@@ -61,7 +62,8 @@ function FloatingCard({
     )
   }, [reduce, animate, scope, from, tilt, delay, side])
 
-  if (reduce) return <ExampleCard side={side} corner={false} className={cx(className, tilt < 0 ? '-rotate-8' : 'rotate-8')} />
+  if (reduce)
+    return <ExampleCard side={side} className={cx(className, tilt < 0 ? '-rotate-8' : 'rotate-8')} />
   return (
     <motion.div
       ref={scope}
@@ -74,7 +76,7 @@ function FloatingCard({
       }}
     >
       <div ref={driftRef}>
-        <ExampleCard side={side} corner={false} />
+        <ExampleCard side={side} />
       </div>
     </motion.div>
   )
@@ -101,7 +103,11 @@ function PopSticker() {
       )
   }, [reduce, animate, scope])
   return (
-    <motion.div ref={scope} className="absolute top-[-7px] left-[221px]" style={{ rotate: 8, scale: reduce ? 1 : 0 }}>
+    <motion.div
+      ref={scope}
+      className="absolute top-[-7px] left-[min(221px,calc(100%-108px))]"
+      style={{ rotate: 8, scale: reduce ? 1 : 0 }}
+    >
       <div ref={pulseRef}>
         <Sticker>16 brands</Sticker>
       </div>
@@ -109,29 +115,38 @@ function PopSticker() {
   )
 }
 
-/** Figma: 01 Intro (58:311). */
+/** The example pair's stage in Figma: 54 px gap under the text, then 350 × 238, plus room to sway. */
+const STAGE_W = 350
+const STAGE_H = 54 + 238 + 14
+
+/** Figma: 01 Intro (58:311). On short phones the example cards shrink so Start stays on screen. */
 export function Intro({ onStart }: { onStart: () => void }) {
+  const stageRef = useRef<HTMLDivElement>(null)
+  const scale = useFitScale(stageRef, STAGE_W, STAGE_H)
   return (
-    <div className="flex min-h-full flex-col justify-between gap-6 px-5 pt-6 pb-7">
-      <div className="flex flex-col gap-4">
+    <div className="flex min-h-full flex-col gap-6 px-5 pt-6 pb-7">
+      <div className="flex shrink-0 flex-col gap-4">
         <p className="text-label text-white">RideWise</p>
         <div className="relative">
           <h1 className="text-display text-lime-500">Moto IQ</h1>
           <PopSticker />
         </div>
-        <div className="flex flex-col gap-[54px]">
-          <div className="text-body text-gray-300">
-            <p>We’ll show you 16 pictures. Each one hints at a motorcycle brand.</p>
-            <p className="mt-[1.4em]">Guess it and type the name.</p>
-          </div>
-          {/* The example pair: picture tilted left, answer tilted right, overlapping. */}
-          <div aria-hidden className="relative mx-auto h-[238px] w-[350px] shrink-0">
-            <FloatingCard side="picture" tilt={-8} delay={0.1} className="absolute top-[21px] left-[36px]" />
-            <FloatingCard side="answer" tilt={8} delay={0.25} className="absolute top-[14px] left-[179px]" />
-          </div>
+        <div className="text-body text-gray-300">
+          <p>We’ll show you 16 pictures. Each one hints at a motorcycle brand.</p>
+          <p className="mt-[1.4em]">Guess it and type the name.</p>
         </div>
       </div>
-      <div className="flex flex-col gap-2.5">
+      {/* The example pair: picture tilted left, answer tilted right, overlapping. */}
+      <div ref={stageRef} aria-hidden className="relative -mt-6 min-h-[170px] flex-1">
+        <div
+          className="absolute top-0 left-1/2 h-[292px] w-[350px] origin-top"
+          style={{ transform: `translateX(-50%) scale(${scale})` }}
+        >
+          <FloatingCard side="picture" tilt={-8} delay={0.1} className="absolute top-[75px] left-[36px]" />
+          <FloatingCard side="answer" tilt={8} delay={0.25} className="absolute top-[68px] left-[179px]" />
+        </div>
+      </div>
+      <div className="flex shrink-0 flex-col gap-2.5">
         <InfoCard title="No cheating." small>
           We can’t check. But it’s way more fun to play it out with each other than with AI.
         </InfoCard>

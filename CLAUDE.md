@@ -230,7 +230,9 @@ Decisions made in code (Figma wins over this brief where they differ):
   tap), they bounce off the edges (`src/confetti.ts`; `canvas-confetti` removed). Under the content.
 - Intro example cards fly in to their tilt, then sway very slowly up and down, one against
   the other (one smooth loop, 8 s); the sticker pops in, then gently pulses (Orli asked).
-  The lime corner "?" of the picture card is hidden on Intro (under the answer card in Figma).
+- Small phones: the Intro card stage, the Counting GIF stage and the Name headline shrink
+  as a whole (`useFitScale`, transform) so nothing is cut and Start stays on screen;
+  only 320 × 568 still scrolls a little.
 - Done has no `16 / 16` chip any more; contact card 33 px from the bottom (Figma).
 - Progress lives in `localStorage` (`motoiq:progress:v1`) with a random `clientId`;
   the database accepts one submission per `clientId`.
